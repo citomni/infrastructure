@@ -46,10 +46,11 @@ use function CitOmni\Infrastructure\Tests\Support\waitForFiles;
  *
  * The real BruteForce, BruteForceRepository, DatabaseSchemaRepository and Db
  * run on the kernel doubles, without Composer. The run creates one database,
- * citomni_infrastructure_brute_force_test_<random>, imports the schema before
- * every check, and drops only that database in finally. Time is simulated by
- * moving the stored timestamps back. Overlapping calls are run in one process by
- * letting a competing call run between two statements of another.
+ * citomni_infrastructure_brute_force_test_<random>, drops the table and imports
+ * the schema before every check, and drops only that database in finally. Time
+ * is simulated by moving the stored timestamps back. Overlapping calls are run
+ * in one process by letting a competing call run between two statements of
+ * another.
  *
  * Usage:
  *   php tests/brute-force/database.php
@@ -555,9 +556,10 @@ Env::$database = createTestDatabase(Env::$admin, 'brute_force');
 $exitCode = 1;
 try {
 	Env::$admin->select_db(Env::$database);
-	// The schema drops and recreates the table, so every check starts from an
+	// Drop the table before the schema creates it, so every check starts from an
 	// empty table, also after a check that dropped it.
 	$exitCode = runChecks($checks, $parallelChecks, static function (): void {
+		Env::$admin->query('DROP TABLE IF EXISTS bruteforce_counters');
 		importSql(Env::$admin, (string)\file_get_contents(SCHEMA));
 	});
 } finally {

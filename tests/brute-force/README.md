@@ -38,7 +38,7 @@ Expected result with the multi-process checks:
 
 The suite connects as `root` to `127.0.0.1:3306` over TCP. The password is read from `CITOMNI_TEST_PASSWORD`; when it is not set, no password is sent. Use a disposable local server. Application configuration is never loaded. The workers inherit the password through the environment; it is never passed on a command line.
 
-Each run creates its own `citomni_infrastructure_brute_force_test_<random>` database (`utf8mb4_unicode_ci`) and drops only that database in `finally`. `sql/citomni_bruteforce.sql` is imported before every check, so each check starts from an empty `bruteforce_counters` table. If a run is interrupted, remove any leftover `citomni_infrastructure_brute_force_test_*` database after checking that no run is still going.
+Each run creates its own `citomni_infrastructure_brute_force_test_<random>` database (`utf8mb4_unicode_ci`) and drops only that database in `finally`. Before every check the suite drops `bruteforce_counters` and imports `sql/citomni_bruteforce.sql`, so each check starts from an empty table, also after the check that drops it. If a run is interrupted, remove any leftover `citomni_infrastructure_brute_force_test_*` database after checking that no run is still going.
 
 When the server is down, the suite fails; nothing is skipped.
 
