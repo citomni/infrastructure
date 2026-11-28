@@ -26,8 +26,8 @@ namespace CitOmni\Infrastructure\Boot;
  * - Declarative constants only.
  * - Services and cfg go in MAP_COMMON and CFG_COMMON. A mode-specific constant holds only
  *   values that depend on one runtime.
- * - Ship a baseline for every cfg path the package reads, with a comment on what each key
- *   controls and its unit.
+ * - Ship a baseline for every cfg path of its own that the package reads, with a comment on
+ *   what each key controls and its unit.
  */
 class Registry {
 

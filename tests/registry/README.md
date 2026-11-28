@@ -51,7 +51,7 @@ All checks pin existing behavior.
 | the cfg scan finds known reads in src/ | The scan itself, so a change in the code style cannot make it pass blind |
 | cfg is read with property syntax | Array syntax on a Cfg node, which the scan cannot follow |
 | package-owned cfg is read without fallbacks | No `??`, `isset()`, `empty()` or `?->` on a read of package-owned cfg |
-| every package-owned cfg path read in src/ exists in CFG_COMMON | A baseline for every path the package reads |
+| every package-owned cfg path read in src/ exists in CFG_COMMON | A baseline for every package-owned path that the package reads |
 | cfg the package does not own is read with a fallback | App cfg such as `locale.language` |
 
 `php tests/run.php` runs every suite in the package.
