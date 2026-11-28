@@ -23,6 +23,9 @@ namespace CitOmni\Infrastructure\Tests\Support;
  * - runChecks() prints "PASS <name>" on stdout, "FAIL <name> - <message>" on
  *   stderr and "SKIP <name>: <reason>" for multi-process checks without
  *   CITOMNI_TEST_PARALLEL=1, then the totals line, and returns the exit code.
+ * - skipWithout() ends a suite with one SKIP line unless every other package it
+ *   loads is in CITOMNI_TEST_VENDOR, the directory that holds packages as
+ *   <vendor>/<name> like an app's vendor/.
  * - tempDir() creates citomni_infrastructure_<suite>_test_<random> under the
  *   system temp directory; removeTree() removes only such directories.
  * - startPhp() and runPhp() run children with the same PHP binary and php.ini as
@@ -356,4 +359,46 @@ function runChecks(array $checks, array $parallelChecks = [], ?\Closure $beforeE
 
 	\fwrite(\STDOUT, "{$passed} passed, {$failed} failed" . ($skipped > 0 ? ", {$skipped} skipped" : '') . "\n");
 	return $failed === 0 ? 0 : 1;
+}
+
+
+/**
+ * End the suite as skipped unless every package it loads is in CITOMNI_TEST_VENDOR.
+ *
+ * A package that is missing where the suite runs is no fault, so the suite reports one
+ * skip instead of failing every check. A suite calls this before it loads the packages,
+ * starts a process or runs its first check.
+ *
+ * Behavior:
+ * - Returns when CITOMNI_TEST_VENDOR holds every package as <vendor>/<name>.
+ * - Otherwise prints one SKIP line that names the missing packages and says why, then
+ *   the totals line, and exits 0.
+ *
+ * @param  string  ...$names  Composer names, such as phpmailer/phpmailer.
+ * @return void
+ */
+function skipWithout(string ...$names): void {
+	// getenv() returns false when the variable is unset; the cast makes that ''.
+	$vendor = (string)\getenv('CITOMNI_TEST_VENDOR');
+
+	$missing = [];
+	foreach ($names as $name) {
+		if ($vendor === '' || !\is_file($vendor . '/' . $name . '/composer.json')) {
+			$missing[] = $name;
+		}
+	}
+
+	if ($missing === []) {
+		return;
+	}
+
+	$reason = $vendor === ''
+		? "set CITOMNI_TEST_VENDOR to a directory that holds the packages as <vendor>/<name>, such as an app's vendor/."
+		: 'not found in ' . $vendor . '.';
+
+	// The main script is the suite, so the name matches the runner's "== <suite>/<script>" heading.
+	$script = \get_included_files()[0];
+	\fwrite(\STDOUT, 'SKIP ' . \basename(\dirname($script)) . '/' . \basename($script) . ': Needs ' . \implode(', ', $missing) . '; ' . $reason . "\n");
+	\fwrite(\STDOUT, "0 passed, 0 failed, 1 skipped\n");
+	exit(0);
 }

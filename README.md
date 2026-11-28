@@ -1316,6 +1316,8 @@ php tests/brute-force/database.php
 
 The database suites require a reachable **test** database server and suitable permissions. The test harness uses `CITOMNI_TEST_PASSWORD` for its database connection and `CITOMNI_TEST_PARALLEL=1` where parallel worker coverage is desired. These tests exercise database creation and cleanup; **never point them at a production database**.
 
+Only apps have a `vendor/`, so `composer install` never runs in the package root. The mailer suite loads PHPMailer from the directory in `CITOMNI_TEST_VENDOR`, which holds packages as `<vendor>/<name>` like an app's `vendor/`, and is skipped with one `SKIP` line without it. In an app that installs the package, `php tests/run.php citomni/infrastructure` in the app root runs these suites with the app's packages, as [citomni/demo-app](https://github.com/citomni/demo-app/blob/main/tests/README.md) describes.
+
 The suites cover behavior such as provider maps, secret validation, JSONL locking/rotation, translation resolution, cURL request and redaction semantics, mail transport behavior, the slug contract, value normalization, database transactions, and brute-force concurrency.
 
 There is currently **no `composer test` script** declared in this package's `composer.json`; invoke the test runner explicitly.

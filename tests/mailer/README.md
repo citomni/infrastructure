@@ -1,6 +1,6 @@
 # Mailer suite
 
-Standalone checks for `\CitOmni\Infrastructure\Service\Mailer` with the real PHPMailer. No database and no setup per session, but the package dependencies must be installed.
+Standalone checks for `\CitOmni\Infrastructure\Service\Mailer` with the real PHPMailer. No database and no setup per session, but PHPMailer must be in `CITOMNI_TEST_VENDOR`, as described under Requirements.
 
 ## Run
 
@@ -14,11 +14,13 @@ Expected result:
 34 passed, 0 failed
 ```
 
+Without phpmailer/phpmailer in `CITOMNI_TEST_VENDOR`, the suite prints one `SKIP` line and ends with `0 passed, 0 failed, 1 skipped`.
+
 `PASS` lines go to stdout, `FAIL` lines to stderr. The last line holds the totals, and the exit code is 1 when a check fails.
 
 ## Requirements
 
-PHPMailer is loaded from `vendor/phpmailer/phpmailer/src`, so run `composer install` in the package root once. Without it the suite reports `FAIL phpmailer/phpmailer is installed` and `0 passed, 1 failed`; it is not skipped. The Composer autoloader itself is not used.
+PHPMailer is loaded from `phpmailer/phpmailer/src` below the directory in `CITOMNI_TEST_VENDOR`, which holds packages as `<vendor>/<name>` like an app's `vendor/`. Only apps have a `vendor/`, so `composer install` never runs in the package root. An app's `tests/run.php` sets the variable to the app's `vendor/`; to run the suite in the package's checkout, set it yourself. Without phpmailer/phpmailer there, the suite is skipped. The Composer autoloader is not used.
 
 Without `ext-intl` and `ext-mbstring`, PHPMailer cannot send to an internationalized domain, and the check for internationalized addresses verifies that `send()` refuses them with `InvalidArgumentException` instead.
 

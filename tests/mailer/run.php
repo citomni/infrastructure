@@ -35,6 +35,7 @@ use function CitOmni\Infrastructure\Tests\Support\readJsonLines;
 use function CitOmni\Infrastructure\Tests\Support\removeTree;
 use function CitOmni\Infrastructure\Tests\Support\runChecks;
 use function CitOmni\Infrastructure\Tests\Support\same;
+use function CitOmni\Infrastructure\Tests\Support\skipWithout;
 use function CitOmni\Infrastructure\Tests\Support\tempDir;
 use function CitOmni\Infrastructure\Tests\Support\thrown;
 use function CitOmni\Infrastructure\Tests\Support\waitForPort;
@@ -43,8 +44,8 @@ use function CitOmni\Infrastructure\Tests\Support\waitForPort;
  * Standalone suite for \CitOmni\Infrastructure\Service\Mailer.
  *
  * The real Mailer and the real PHPMailer run on the kernel doubles, without the
- * Composer autoloader. PHPMailer is loaded from vendor/phpmailer/phpmailer, so
- * the package dependencies must be installed (composer install). Messages go to
+ * Composer autoloader. PHPMailer is loaded from the directory in
+ * CITOMNI_TEST_VENDOR, and the suite is skipped without it. Messages go to
  * smtp-server.php, a minimal SMTP server on a free local port that records what
  * it receives in a temporary directory, which is removed again afterwards.
  *
@@ -67,19 +68,15 @@ if (\PHP_SAPI !== 'cli') {
 
 \define('CITOMNI_ENVIRONMENT', 'prod');
 
-const PHPMAILER_SRC = __DIR__ . '/../../vendor/phpmailer/phpmailer/src';
-
-if (!\is_file(PHPMAILER_SRC . '/PHPMailer.php')) {
-	\fwrite(\STDERR, "FAIL phpmailer/phpmailer is installed - vendor/phpmailer/phpmailer is missing; run composer install in the package root\n");
-	\fwrite(\STDOUT, "0 passed, 1 failed\n");
-	exit(1);
-}
-
-require PHPMAILER_SRC . '/Exception.php';
-require PHPMAILER_SRC . '/PHPMailer.php';
-require PHPMAILER_SRC . '/SMTP.php';
 require __DIR__ . '/../support/doubles.php';
 require __DIR__ . '/../support/checks.php';
+
+skipWithout('phpmailer/phpmailer');
+
+$phpMailerSrc = \getenv('CITOMNI_TEST_VENDOR') . '/phpmailer/phpmailer/src';
+require $phpMailerSrc . '/Exception.php';
+require $phpMailerSrc . '/PHPMailer.php';
+require $phpMailerSrc . '/SMTP.php';
 
 $root = tempDir('mailer');
 \define('CITOMNI_APP_PATH', $root);
