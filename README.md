@@ -1284,8 +1284,6 @@ This package is intentionally smaller than an all-purpose infrastructure framewo
 - `BruteForce` requires a separately installed table and application-owned maintenance scheduling.
 - `formatNumber` is a compatibility service marked deprecated by the registry.
 
-The package also contains a legacy model base class, `BaseModelLiteMySQLi`, under `src/Model/`. It is not a registered service and should not be confused with the current native `Db` API; it depends on the LiteMySQLi class, which is not declared as a runtime Composer requirement.
-
 ---
 
 ## Testing
@@ -1343,8 +1341,6 @@ src/
 │   ├── SluggerConfigException.php
 │   ├── TxtConfigException.php
 │   └── Value*.php
-├── Model/
-│   └── BaseModelLiteMySQLi.php
 ├── Repository/
 │   ├── BruteForceRepository.php
 │   └── DatabaseSchemaRepository.php
@@ -1378,7 +1374,6 @@ The boundaries are deliberate:
 - `Repository/` owns SQL for the package's persistent brute-force state.
 - `Enum/` provides a closed vocabulary for database isolation choices.
 - `Exception/` gives callers stable, infrastructure-specific failure categories.
-- `Model/` retains legacy compatibility code, separate from the current service interface.
 
 `Db` is the generic database driver service; domain SQL written by consuming applications still belongs in their own Repository classes.
 
