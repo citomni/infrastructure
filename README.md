@@ -132,7 +132,7 @@ application and higher-level packages
 - Composer autoloading.
 - `citomni/kernel` **^1.0.3.0**.
 - PHP extensions `ext-curl` and `ext-mysqli`.
-- `phpmailer/phpmailer` **^7.1.1**.
+- `phpmailer/phpmailer` **^7.4.0**.
 
 Optional integrations and performance aids:
 

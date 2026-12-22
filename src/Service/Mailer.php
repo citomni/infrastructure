@@ -533,7 +533,7 @@ class Mailer extends BaseService {
 		}
 
 		$mail->Subject = $subject;
-		// send() refuses a message without a body; PHPMailer's own check would also refuse "0".
+		// send() decides what counts as a body, so PHPMailer's own check stays off.
 		$mail->AllowEmpty = true;
 		if ($html !== '') {
 			$mail->isHTML(true);
