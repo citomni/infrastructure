@@ -976,7 +976,7 @@ The service requires the `bruteforce_counters` table. Its schema is supplied in:
 sql/citomni_bruteforce.sql
 ```
 
-**Important deployment warning:** This file is a MariaDB SQL dump and currently contains `DROP TABLE IF EXISTS bruteforce_counters`. Running it against a populated database **deletes existing brute-force counters**. Review the DDL, turn it into a controlled one-time migration, and never treat the dump as an idempotent production setup command.
+The file is a dump of the complete table, for a database that does not have it. It drops nothing: When the table exists, the import stops with an error and the counters stay. Changes to an existing table are migrations in `sql/migrations/`, and the comment at the top of each says which databases need it.
 
 The package does not create this table when the provider boots. An explicit readiness check is available:
 
@@ -1244,7 +1244,7 @@ Some concerns are important precisely because the package exposes low-level capa
 - **Log content is caller-owned.** The logger does not automatically redact arbitrary data. Sanitize or omit sensitive fields before writing.
 - **cURL redaction is explicit and scoped.** `sensitive_query_keys` is helpful for diagnostics but does not replace secure URL handling or authorization-header discipline.
 - **The mailer sends bodies as given.** Escape untrusted values for HTML in the calling workflow before they reach `send()`.
-- **Brute-force counters need controlled schema management.** The provided SQL dump is destructive if reapplied.
+- **Brute-force storage is installed by hand.** The package neither creates nor changes the table when the provider boots. Import the schema file once, and run the migrations that an existing table lacks.
 - **HTTP status and transport success are different.** An HTTP 429/500 response can be a successfully completed cURL request.
 - **Configured services are not permission checks.** An application Operation or Policy still decides who can execute a protected action.
 
@@ -1360,7 +1360,8 @@ src/
 install/
 └── manifest.php                  # Secret-file scaffolding and runtime .gitignore rules
 sql/
-└── citomni_bruteforce.sql        # Schema dump; review before importing
+├── citomni_bruteforce.sql        # Complete schema for a new database
+└── migrations/                   # Changes to an existing database
 language/
 └── da/format_number.php          # Legacy format-number translations
 tests/
